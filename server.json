@@ -1,0 +1,66 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.benthepythondev00/railwatch",
+  "title": "RailWatch: Field-Level Change Monitor & Price-Drop Alerts MCP",
+  "description": "Search 180+ live RailWatch change monitors, export Top 10 n8n/Make starters, and create free alerts.",
+  "repository": {
+    "url": "https://github.com/benthepythondev00/railwatch-mcp-kit",
+    "source": "github"
+  },
+  "websiteUrl": "https://alerts.listingrail.com/mcp/",
+  "version": "1.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://alerts.listingrail.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional OAuth 2.1 Bearer access token for account monitor management (list_my_monitors, get_recent_alerts, pause_my_monitor). Not required for keyless discovery, Top 10 workflow export, or free monitor creation.",
+          "placeholder": "Bearer ...",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "auth": {
+        "type": "oauth2.1-optional",
+        "protectedResourceMetadata": "https://alerts.listingrail.com/.well-known/oauth-protected-resource",
+        "authorizationServerMetadata": "https://alerts.listingrail.com/.well-known/oauth-authorization-server",
+        "registrationEndpoint": "https://alerts.listingrail.com/oauth/register",
+        "scopes": ["monitors:read", "monitors:write"]
+      },
+      "tools": [
+        "search",
+        "fetch",
+        "list_monitor_verticals",
+        "get_vertical_details",
+        "get_1688_sample_alerts",
+        "get_pricing_plans",
+        "create_free_monitor",
+        "list_my_monitors",
+        "get_recent_alerts",
+        "pause_my_monitor",
+        "verify_webhook_signature",
+        "list_top10_verticals",
+        "get_workflow_template"
+      ],
+      "verticalCount": 186,
+      "top10VerticalsCount": 10,
+      "pricing": {
+        "free": "$0/mo (3 watches, 6h interval, Email)",
+        "starter": "$9/mo or $86/yr (10 watches, 15m interval, Email/Slack/Discord/Telegram)",
+        "pro": "$29/mo or $278/yr (35 watches, 5m interval, + HMAC-SHA256 JSON Webhooks)",
+        "agency": "$99/mo or $950/yr (150 watches, 5m interval, white-label + API)"
+      },
+      "documentationUrl": "https://alerts.listingrail.com/mcp/",
+      "pricingUrl": "https://alerts.listingrail.com/#pricing",
+      "privacyPolicyUrl": "https://alerts.listingrail.com/privacy",
+      "termsOfServiceUrl": "https://alerts.listingrail.com/terms",
+      "n8nMakeTemplatesRepo": "https://github.com/benthepythondev00/railwatch-n8n-make-templates"
+    }
+  }
+}

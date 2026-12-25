@@ -1,0 +1,5 @@
+# Add to ~/.codex/config.toml
+[mcp_servers.railwatch]
+command = "node"
+args = ["/absolute/path/to/railwatch-mcp-kit/src/server.mjs"]
+env = { RAILWATCH_MCP_URL = "https://alerts.listingrail.com/mcp" }

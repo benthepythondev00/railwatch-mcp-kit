@@ -1,0 +1,12 @@
+{
+  "model": "gpt-4.1",
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "railwatch",
+      "server_url": "https://alerts.listingrail.com/mcp",
+      "require_approval": "never"
+    }
+  ],
+  "input": "List the top B2B tech-stack and hiring change monitors on RailWatch and show sample diffs for tech-hiring-stack-alerts."
+}

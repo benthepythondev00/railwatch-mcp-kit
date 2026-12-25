@@ -1,0 +1,2104 @@
+{
+  "updated": "2026-12-25",
+  "count": 10,
+  "workflows": {
+    "arbeitsagentur-jobs-saas": {
+      "slug": "arbeitsagentur-jobs-saas",
+      "title": "Arbeitsagentur Jobs Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/arbeitsagentur-jobs-saas/",
+      "n8n": {
+        "name": "RailWatch: Arbeitsagentur Jobs Alert SaaS Starter",
+        "nodes": [
+          {
+            "parameters": {
+              "content": "## Arbeitsagentur Jobs Alert SaaS — n8n Starter\n\n- Monitor page: https://alerts.listingrail.com/monitors/arbeitsagentur-jobs-saas/\n- Tracked fields: `title, department, location, salary_max, url`\n- Auth: Set `RAILWATCH_WEBHOOK_SECRET` (`rwsec_...`) from RailWatch Pro/Agency, or test keyless first via `POST https://alerts.listingrail.com/mcp`.\n",
+              "height": 220,
+              "width": 600,
+              "color": 4
+            },
+            "id": "arbeitsagentur-jobs-saas-note",
+            "name": "Setup & Field Guide",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+              -260,
+              -240
+            ]
+          },
+          {
+            "parameters": {
+              "httpMethod": "POST",
+              "path": "railwatch-arbeitsagentur-jobs-saas",
+              "responseMode": "onReceived",
+              "options": {
+                "rawBody": true
+              }
+            },
+            "id": "arbeitsagentur-jobs-saas-webhook",
+            "name": "Receive RailWatch Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+              -240,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "jsCode": "const crypto = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sig = String(headers['x-railwatch-signature'] || headers['X-RailWatch-Signature'] || '').trim();\nconst secret = process.env.RAILWATCH_WEBHOOK_SECRET || '';\nconst body = item.json.body && typeof item.json.body === 'object' ? item.json.body : item.json;\n\nif (secret) {\n  const rawBody = item.binary?.data ? Buffer.from(item.binary.data.data, 'base64').toString('utf8') : JSON.stringify(body);\n  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');\n  const a = Buffer.from(expected, 'utf8');\n  const b = Buffer.from(sig, 'utf8');\n  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n    throw new Error('Invalid X-RailWatch-Signature header');\n  }\n}\n\nconst events = Array.isArray(body.events) ? body.events : [];\nreturn events\n  .filter((ev) => (ev.change_type === 'new_job' || ev.change_type === 'salary_change' || Number(ev.salary_max || 0) >= Number(process.env.MIN_SALARY_EUR || 55000)))\n  .map((ev) => ({\n    json: {\n      delivery_id: body.delivery_id || '',\n      vertical: body.vertical || 'arbeitsagentur-jobs-saas',\n      change_type: ev.change_type || 'change',\n      title: ev.title || ev.name || ev.shortcode || '',\n      summary: ev.summary || '',\n      url: ev.url || '',\n      detected_at: ev.detected_at || new Date().toISOString(),\n      payload: ev\n    }\n  }));"
+            },
+            "id": "arbeitsagentur-jobs-saas-filter",
+            "name": "Verify HMAC & Filter Signal",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              60,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "select": "channel",
+              "channelId": {
+                "__rl": true,
+                "value": "",
+                "mode": "id"
+              },
+              "text": "={{ `[${$json.vertical} | ${$json.change_type}] ${$json.title}: ${$json.summary} | ${$json.url}` }}",
+              "otherOptions": {}
+            },
+            "id": "arbeitsagentur-jobs-saas-slack",
+            "name": "Send Slack Alert",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.2,
+            "position": [
+              360,
+              80
+            ],
+            "disabled": true
+          }
+        ],
+        "connections": {
+          "Receive RailWatch Webhook": {
+            "main": [
+              [
+                {
+                  "node": "Verify HMAC & Filter Signal",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Verify HMAC & Filter Signal": {
+            "main": [
+              [
+                {
+                  "node": "Send Slack Alert",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "active": false,
+        "settings": {
+          "executionOrder": "v1"
+        },
+        "tags": [
+          {
+            "name": "railwatch"
+          },
+          {
+            "name": "vertical-micro-saas"
+          },
+          {
+            "name": "arbeitsagentur-jobs-saas"
+          }
+        ]
+      },
+      "make": {
+        "name": "RailWatch: Arbeitsagentur Jobs Alert SaaS (Make.com Blueprint)",
+        "flow": [
+          {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {},
+            "mapper": {},
+            "metadata": {
+              "designer": {
+                "x": 0,
+                "y": 0,
+                "name": "Receive Arbeitsagentur Jobs Alert SaaS Webhook"
+              },
+              "notes": "Connect to https://alerts.listingrail.com/monitors/arbeitsagentur-jobs-saas/ (tracked fields: title, department, location, salary_max, url)."
+            }
+          },
+          {
+            "id": 2,
+            "module": "builtin:BasicFeeder",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+              "array": "{{1.events}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 300,
+                "y": 0,
+                "name": "Iterate Verified Diff Events"
+              }
+            }
+          },
+          {
+            "id": 3,
+            "module": "slack:CreateMessage",
+            "version": 4,
+            "parameters": {},
+            "filter": {
+              "name": "Forward new_job and qualified updates",
+              "conditions": [
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "new_job",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "salary_change",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "location_change",
+                    "o": "text:equal"
+                  }
+                ]
+              ]
+            },
+            "mapper": {
+              "channelType": "public",
+              "text": "[{{1.vertical}} | {{2.change_type}}] {{2.title}}: {{2.summary}} | {{2.url}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 620,
+                "y": 0,
+                "name": "Notify Team in Slack"
+              }
+            }
+          }
+        ],
+        "metadata": {
+          "instant": true,
+          "version": 1,
+          "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false
+          },
+          "designer": {
+            "orphans": []
+          },
+          "zone": "us1.make.com"
+        }
+      }
+    },
+    "aliexpress-product-saas": {
+      "slug": "aliexpress-product-saas",
+      "title": "AliExpress Product Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/aliexpress-product-saas/",
+      "n8n": {
+        "name": "RailWatch: AliExpress Product Alert SaaS Starter",
+        "nodes": [
+          {
+            "parameters": {
+              "content": "## AliExpress Product Alert SaaS — n8n Starter\n\n- Monitor page: https://alerts.listingrail.com/monitors/aliexpress-product-saas/\n- Tracked fields: `price, originalPrice, discountPercent, lowestPrice30Days, totalStock, available, shippingFee, url`\n- Auth: Set `RAILWATCH_WEBHOOK_SECRET` (`rwsec_...`) from RailWatch Pro/Agency, or test keyless first via `POST https://alerts.listingrail.com/mcp`.\n",
+              "height": 220,
+              "width": 600,
+              "color": 4
+            },
+            "id": "aliexpress-product-saas-note",
+            "name": "Setup & Field Guide",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+              -260,
+              -240
+            ]
+          },
+          {
+            "parameters": {
+              "httpMethod": "POST",
+              "path": "railwatch-aliexpress-product-saas",
+              "responseMode": "onReceived",
+              "options": {
+                "rawBody": true
+              }
+            },
+            "id": "aliexpress-product-saas-webhook",
+            "name": "Receive RailWatch Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+              -240,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "jsCode": "const crypto = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sig = String(headers['x-railwatch-signature'] || headers['X-RailWatch-Signature'] || '').trim();\nconst secret = process.env.RAILWATCH_WEBHOOK_SECRET || '';\nconst body = item.json.body && typeof item.json.body === 'object' ? item.json.body : item.json;\n\nif (secret) {\n  const rawBody = item.binary?.data ? Buffer.from(item.binary.data.data, 'base64').toString('utf8') : JSON.stringify(body);\n  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');\n  const a = Buffer.from(expected, 'utf8');\n  const b = Buffer.from(sig, 'utf8');\n  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n    throw new Error('Invalid X-RailWatch-Signature header');\n  }\n}\n\nconst events = Array.isArray(body.events) ? body.events : [];\nreturn events\n  .filter((ev) => (ev.change_type === 'stock_out' || ev.change_type === 'restock' || ev.available === false || Number(ev.totalStock ?? 999) <= Number(process.env.LOW_STOCK_THRESHOLD || 15) || (ev.change_type === 'price_drop' && Number(ev.discountPercent || 0) >= Number(process.env.MIN_DISCOUNT_PCT || 10))))\n  .map((ev) => ({\n    json: {\n      delivery_id: body.delivery_id || '',\n      vertical: body.vertical || 'aliexpress-product-saas',\n      change_type: ev.change_type || 'change',\n      title: ev.title || ev.name || ev.shortcode || '',\n      summary: ev.summary || '',\n      url: ev.url || '',\n      detected_at: ev.detected_at || new Date().toISOString(),\n      payload: ev\n    }\n  }));"
+            },
+            "id": "aliexpress-product-saas-filter",
+            "name": "Verify HMAC & Filter Signal",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              60,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "select": "channel",
+              "channelId": {
+                "__rl": true,
+                "value": "",
+                "mode": "id"
+              },
+              "text": "={{ `[${$json.vertical} | ${$json.change_type}] ${$json.title}: ${$json.summary} | ${$json.url}` }}",
+              "otherOptions": {}
+            },
+            "id": "aliexpress-product-saas-slack",
+            "name": "Send Slack Alert",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.2,
+            "position": [
+              360,
+              80
+            ],
+            "disabled": true
+          }
+        ],
+        "connections": {
+          "Receive RailWatch Webhook": {
+            "main": [
+              [
+                {
+                  "node": "Verify HMAC & Filter Signal",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Verify HMAC & Filter Signal": {
+            "main": [
+              [
+                {
+                  "node": "Send Slack Alert",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "active": false,
+        "settings": {
+          "executionOrder": "v1"
+        },
+        "tags": [
+          {
+            "name": "railwatch"
+          },
+          {
+            "name": "vertical-micro-saas"
+          },
+          {
+            "name": "aliexpress-product-saas"
+          }
+        ]
+      },
+      "make": {
+        "name": "RailWatch: AliExpress Product Alert SaaS (Make.com Blueprint)",
+        "flow": [
+          {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {},
+            "mapper": {},
+            "metadata": {
+              "designer": {
+                "x": 0,
+                "y": 0,
+                "name": "Receive AliExpress Product Alert SaaS Webhook"
+              },
+              "notes": "Connect to https://alerts.listingrail.com/monitors/aliexpress-product-saas/ (tracked fields: price, originalPrice, discountPercent, lowestPrice30Days, totalStock, available, shippingFee, url)."
+            }
+          },
+          {
+            "id": 2,
+            "module": "builtin:BasicFeeder",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+              "array": "{{1.events}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 300,
+                "y": 0,
+                "name": "Iterate Verified Diff Events"
+              }
+            }
+          },
+          {
+            "id": 3,
+            "module": "slack:CreateMessage",
+            "version": 4,
+            "parameters": {},
+            "filter": {
+              "name": "Forward price_drop and qualified updates",
+              "conditions": [
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "price_drop",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "stock_out",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "restock",
+                    "o": "text:equal"
+                  }
+                ]
+              ]
+            },
+            "mapper": {
+              "channelType": "public",
+              "text": "[{{1.vertical}} | {{2.change_type}}] {{2.title}}: {{2.summary}} | {{2.url}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 620,
+                "y": 0,
+                "name": "Notify Team in Slack"
+              }
+            }
+          }
+        ],
+        "metadata": {
+          "instant": true,
+          "version": 1,
+          "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false
+          },
+          "designer": {
+            "orphans": []
+          },
+          "zone": "us1.make.com"
+        }
+      }
+    },
+    "relocate-me-jobs-saas": {
+      "slug": "relocate-me-jobs-saas",
+      "title": "Relocate.me Jobs Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/relocate-me-jobs-saas/",
+      "n8n": {
+        "name": "RailWatch: Relocate.me Jobs Alert SaaS Starter",
+        "nodes": [
+          {
+            "parameters": {
+              "content": "## Relocate.me Jobs Alert SaaS — n8n Starter\n\n- Monitor page: https://alerts.listingrail.com/monitors/relocate-me-jobs-saas/\n- Tracked fields: `title, department, location, salary_max, url`\n- Auth: Set `RAILWATCH_WEBHOOK_SECRET` (`rwsec_...`) from RailWatch Pro/Agency, or test keyless first via `POST https://alerts.listingrail.com/mcp`.\n",
+              "height": 220,
+              "width": 600,
+              "color": 4
+            },
+            "id": "relocate-me-jobs-saas-note",
+            "name": "Setup & Field Guide",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+              -260,
+              -240
+            ]
+          },
+          {
+            "parameters": {
+              "httpMethod": "POST",
+              "path": "railwatch-relocate-me-jobs-saas",
+              "responseMode": "onReceived",
+              "options": {
+                "rawBody": true
+              }
+            },
+            "id": "relocate-me-jobs-saas-webhook",
+            "name": "Receive RailWatch Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+              -240,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "jsCode": "const crypto = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sig = String(headers['x-railwatch-signature'] || headers['X-RailWatch-Signature'] || '').trim();\nconst secret = process.env.RAILWATCH_WEBHOOK_SECRET || '';\nconst body = item.json.body && typeof item.json.body === 'object' ? item.json.body : item.json;\n\nif (secret) {\n  const rawBody = item.binary?.data ? Buffer.from(item.binary.data.data, 'base64').toString('utf8') : JSON.stringify(body);\n  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');\n  const a = Buffer.from(expected, 'utf8');\n  const b = Buffer.from(sig, 'utf8');\n  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n    throw new Error('Invalid X-RailWatch-Signature header');\n  }\n}\n\nconst events = Array.isArray(body.events) ? body.events : [];\nreturn events\n  .filter((ev) => (ev.change_type === 'new_job' || ev.change_type === 'salary_change'))\n  .map((ev) => ({\n    json: {\n      delivery_id: body.delivery_id || '',\n      vertical: body.vertical || 'relocate-me-jobs-saas',\n      change_type: ev.change_type || 'change',\n      title: ev.title || ev.name || ev.shortcode || '',\n      summary: ev.summary || '',\n      url: ev.url || '',\n      detected_at: ev.detected_at || new Date().toISOString(),\n      payload: ev\n    }\n  }));"
+            },
+            "id": "relocate-me-jobs-saas-filter",
+            "name": "Verify HMAC & Filter Signal",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              60,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "select": "channel",
+              "channelId": {
+                "__rl": true,
+                "value": "",
+                "mode": "id"
+              },
+              "text": "={{ `[${$json.vertical} | ${$json.change_type}] ${$json.title}: ${$json.summary} | ${$json.url}` }}",
+              "otherOptions": {}
+            },
+            "id": "relocate-me-jobs-saas-slack",
+            "name": "Send Slack Alert",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.2,
+            "position": [
+              360,
+              80
+            ],
+            "disabled": true
+          }
+        ],
+        "connections": {
+          "Receive RailWatch Webhook": {
+            "main": [
+              [
+                {
+                  "node": "Verify HMAC & Filter Signal",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Verify HMAC & Filter Signal": {
+            "main": [
+              [
+                {
+                  "node": "Send Slack Alert",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "active": false,
+        "settings": {
+          "executionOrder": "v1"
+        },
+        "tags": [
+          {
+            "name": "railwatch"
+          },
+          {
+            "name": "vertical-micro-saas"
+          },
+          {
+            "name": "relocate-me-jobs-saas"
+          }
+        ]
+      },
+      "make": {
+        "name": "RailWatch: Relocate.me Jobs Alert SaaS (Make.com Blueprint)",
+        "flow": [
+          {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {},
+            "mapper": {},
+            "metadata": {
+              "designer": {
+                "x": 0,
+                "y": 0,
+                "name": "Receive Relocate.me Jobs Alert SaaS Webhook"
+              },
+              "notes": "Connect to https://alerts.listingrail.com/monitors/relocate-me-jobs-saas/ (tracked fields: title, department, location, salary_max, url)."
+            }
+          },
+          {
+            "id": 2,
+            "module": "builtin:BasicFeeder",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+              "array": "{{1.events}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 300,
+                "y": 0,
+                "name": "Iterate Verified Diff Events"
+              }
+            }
+          },
+          {
+            "id": 3,
+            "module": "slack:CreateMessage",
+            "version": 4,
+            "parameters": {},
+            "filter": {
+              "name": "Forward new_job and qualified updates",
+              "conditions": [
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "new_job",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "salary_change",
+                    "o": "text:equal"
+                  }
+                ]
+              ]
+            },
+            "mapper": {
+              "channelType": "public",
+              "text": "[{{1.vertical}} | {{2.change_type}}] {{2.title}}: {{2.summary}} | {{2.url}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 620,
+                "y": 0,
+                "name": "Notify Team in Slack"
+              }
+            }
+          }
+        ],
+        "metadata": {
+          "instant": true,
+          "version": 1,
+          "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false
+          },
+          "designer": {
+            "orphans": []
+          },
+          "zone": "us1.make.com"
+        }
+      }
+    },
+    "instagram-post-scraper3-saas": {
+      "slug": "instagram-post-scraper3-saas",
+      "title": "Instagram Single-Post Change Alerts",
+      "monitor_url": "https://alerts.listingrail.com/monitors/instagram-post-scraper3-saas/",
+      "n8n": {
+        "name": "RailWatch: Instagram Single-Post Change Alerts Starter",
+        "nodes": [
+          {
+            "parameters": {
+              "content": "## Instagram Single-Post Change Alerts — n8n Starter\n\n- Monitor page: https://alerts.listingrail.com/monitors/instagram-post-scraper3-saas/\n- Tracked fields: `shortcode, url, caption, like_count, comment_count, owner_username, taken_at`\n- Auth: Set `RAILWATCH_WEBHOOK_SECRET` (`rwsec_...`) from RailWatch Pro/Agency, or test keyless first via `POST https://alerts.listingrail.com/mcp`.\n",
+              "height": 220,
+              "width": 600,
+              "color": 4
+            },
+            "id": "instagram-post-scraper3-saas-note",
+            "name": "Setup & Field Guide",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+              -260,
+              -240
+            ]
+          },
+          {
+            "parameters": {
+              "httpMethod": "POST",
+              "path": "railwatch-instagram-post-scraper3-saas",
+              "responseMode": "onReceived",
+              "options": {
+                "rawBody": true
+              }
+            },
+            "id": "instagram-post-scraper3-saas-webhook",
+            "name": "Receive RailWatch Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+              -240,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "jsCode": "const crypto = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sig = String(headers['x-railwatch-signature'] || headers['X-RailWatch-Signature'] || '').trim();\nconst secret = process.env.RAILWATCH_WEBHOOK_SECRET || '';\nconst body = item.json.body && typeof item.json.body === 'object' ? item.json.body : item.json;\n\nif (secret) {\n  const rawBody = item.binary?.data ? Buffer.from(item.binary.data.data, 'base64').toString('utf8') : JSON.stringify(body);\n  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');\n  const a = Buffer.from(expected, 'utf8');\n  const b = Buffer.from(sig, 'utf8');\n  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n    throw new Error('Invalid X-RailWatch-Signature header');\n  }\n}\n\nconst events = Array.isArray(body.events) ? body.events : [];\nreturn events\n  .filter((ev) => (ev.change_type === 'caption_edit' || ev.change_type === 'engagement_spike' || Number(ev.like_count || 0) >= Number(process.env.MIN_LIKES || 500) || Number(ev.comment_count || 0) >= Number(process.env.MIN_COMMENTS || 50)))\n  .map((ev) => ({\n    json: {\n      delivery_id: body.delivery_id || '',\n      vertical: body.vertical || 'instagram-post-scraper3-saas',\n      change_type: ev.change_type || 'change',\n      title: ev.title || ev.name || ev.shortcode || '',\n      summary: ev.summary || '',\n      url: ev.url || '',\n      detected_at: ev.detected_at || new Date().toISOString(),\n      payload: ev\n    }\n  }));"
+            },
+            "id": "instagram-post-scraper3-saas-filter",
+            "name": "Verify HMAC & Filter Signal",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              60,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "select": "channel",
+              "channelId": {
+                "__rl": true,
+                "value": "",
+                "mode": "id"
+              },
+              "text": "={{ `[${$json.vertical} | ${$json.change_type}] ${$json.title}: ${$json.summary} | ${$json.url}` }}",
+              "otherOptions": {}
+            },
+            "id": "instagram-post-scraper3-saas-slack",
+            "name": "Send Slack Alert",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.2,
+            "position": [
+              360,
+              80
+            ],
+            "disabled": true
+          }
+        ],
+        "connections": {
+          "Receive RailWatch Webhook": {
+            "main": [
+              [
+                {
+                  "node": "Verify HMAC & Filter Signal",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Verify HMAC & Filter Signal": {
+            "main": [
+              [
+                {
+                  "node": "Send Slack Alert",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "active": false,
+        "settings": {
+          "executionOrder": "v1"
+        },
+        "tags": [
+          {
+            "name": "railwatch"
+          },
+          {
+            "name": "vertical-micro-saas"
+          },
+          {
+            "name": "instagram-post-scraper3-saas"
+          }
+        ]
+      },
+      "make": {
+        "name": "RailWatch: Instagram Single-Post Change Alerts (Make.com Blueprint)",
+        "flow": [
+          {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {},
+            "mapper": {},
+            "metadata": {
+              "designer": {
+                "x": 0,
+                "y": 0,
+                "name": "Receive Instagram Single-Post Change Alerts Webhook"
+              },
+              "notes": "Connect to https://alerts.listingrail.com/monitors/instagram-post-scraper3-saas/ (tracked fields: shortcode, url, caption, like_count, comment_count, owner_username, taken_at)."
+            }
+          },
+          {
+            "id": 2,
+            "module": "builtin:BasicFeeder",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+              "array": "{{1.events}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 300,
+                "y": 0,
+                "name": "Iterate Verified Diff Events"
+              }
+            }
+          },
+          {
+            "id": 3,
+            "module": "slack:CreateMessage",
+            "version": 4,
+            "parameters": {},
+            "filter": {
+              "name": "Forward caption_edit and qualified updates",
+              "conditions": [
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "caption_edit",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "engagement_spike",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "comment_surge",
+                    "o": "text:equal"
+                  }
+                ]
+              ]
+            },
+            "mapper": {
+              "channelType": "public",
+              "text": "[{{1.vertical}} | {{2.change_type}}] {{2.title}}: {{2.summary}} | {{2.url}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 620,
+                "y": 0,
+                "name": "Notify Team in Slack"
+              }
+            }
+          }
+        ],
+        "metadata": {
+          "instant": true,
+          "version": 1,
+          "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false
+          },
+          "designer": {
+            "orphans": []
+          },
+          "zone": "us1.make.com"
+        }
+      }
+    },
+    "facebook-profile-saas": {
+      "slug": "facebook-profile-saas",
+      "title": "Facebook Profile Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/facebook-profile-saas/",
+      "n8n": {
+        "name": "RailWatch: Facebook Profile Alert SaaS Starter",
+        "nodes": [
+          {
+            "parameters": {
+              "content": "## Facebook Profile Alert SaaS — n8n Starter\n\n- Monitor page: https://alerts.listingrail.com/monitors/facebook-profile-saas/\n- Tracked fields: `status, title, updated_at, url`\n- Auth: Set `RAILWATCH_WEBHOOK_SECRET` (`rwsec_...`) from RailWatch Pro/Agency, or test keyless first via `POST https://alerts.listingrail.com/mcp`.\n",
+              "height": 220,
+              "width": 600,
+              "color": 4
+            },
+            "id": "facebook-profile-saas-note",
+            "name": "Setup & Field Guide",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+              -260,
+              -240
+            ]
+          },
+          {
+            "parameters": {
+              "httpMethod": "POST",
+              "path": "railwatch-facebook-profile-saas",
+              "responseMode": "onReceived",
+              "options": {
+                "rawBody": true
+              }
+            },
+            "id": "facebook-profile-saas-webhook",
+            "name": "Receive RailWatch Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+              -240,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "jsCode": "const crypto = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sig = String(headers['x-railwatch-signature'] || headers['X-RailWatch-Signature'] || '').trim();\nconst secret = process.env.RAILWATCH_WEBHOOK_SECRET || '';\nconst body = item.json.body && typeof item.json.body === 'object' ? item.json.body : item.json;\n\nif (secret) {\n  const rawBody = item.binary?.data ? Buffer.from(item.binary.data.data, 'base64').toString('utf8') : JSON.stringify(body);\n  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');\n  const a = Buffer.from(expected, 'utf8');\n  const b = Buffer.from(sig, 'utf8');\n  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n    throw new Error('Invalid X-RailWatch-Signature header');\n  }\n}\n\nconst events = Array.isArray(body.events) ? body.events : [];\nreturn events\n  .filter((ev) => (ev.change_type === 'status_change' || ev.change_type === 'profile_update'))\n  .map((ev) => ({\n    json: {\n      delivery_id: body.delivery_id || '',\n      vertical: body.vertical || 'facebook-profile-saas',\n      change_type: ev.change_type || 'change',\n      title: ev.title || ev.name || ev.shortcode || '',\n      summary: ev.summary || '',\n      url: ev.url || '',\n      detected_at: ev.detected_at || new Date().toISOString(),\n      payload: ev\n    }\n  }));"
+            },
+            "id": "facebook-profile-saas-filter",
+            "name": "Verify HMAC & Filter Signal",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              60,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "select": "channel",
+              "channelId": {
+                "__rl": true,
+                "value": "",
+                "mode": "id"
+              },
+              "text": "={{ `[${$json.vertical} | ${$json.change_type}] ${$json.title}: ${$json.summary} | ${$json.url}` }}",
+              "otherOptions": {}
+            },
+            "id": "facebook-profile-saas-slack",
+            "name": "Send Slack Alert",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.2,
+            "position": [
+              360,
+              80
+            ],
+            "disabled": true
+          }
+        ],
+        "connections": {
+          "Receive RailWatch Webhook": {
+            "main": [
+              [
+                {
+                  "node": "Verify HMAC & Filter Signal",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Verify HMAC & Filter Signal": {
+            "main": [
+              [
+                {
+                  "node": "Send Slack Alert",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "active": false,
+        "settings": {
+          "executionOrder": "v1"
+        },
+        "tags": [
+          {
+            "name": "railwatch"
+          },
+          {
+            "name": "vertical-micro-saas"
+          },
+          {
+            "name": "facebook-profile-saas"
+          }
+        ]
+      },
+      "make": {
+        "name": "RailWatch: Facebook Profile Alert SaaS (Make.com Blueprint)",
+        "flow": [
+          {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {},
+            "mapper": {},
+            "metadata": {
+              "designer": {
+                "x": 0,
+                "y": 0,
+                "name": "Receive Facebook Profile Alert SaaS Webhook"
+              },
+              "notes": "Connect to https://alerts.listingrail.com/monitors/facebook-profile-saas/ (tracked fields: status, title, updated_at, url)."
+            }
+          },
+          {
+            "id": 2,
+            "module": "builtin:BasicFeeder",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+              "array": "{{1.events}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 300,
+                "y": 0,
+                "name": "Iterate Verified Diff Events"
+              }
+            }
+          },
+          {
+            "id": 3,
+            "module": "slack:CreateMessage",
+            "version": 4,
+            "parameters": {},
+            "filter": {
+              "name": "Forward status_change and qualified updates",
+              "conditions": [
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "status_change",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "profile_update",
+                    "o": "text:equal"
+                  }
+                ]
+              ]
+            },
+            "mapper": {
+              "channelType": "public",
+              "text": "[{{1.vertical}} | {{2.change_type}}] {{2.title}}: {{2.summary}} | {{2.url}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 620,
+                "y": 0,
+                "name": "Notify Team in Slack"
+              }
+            }
+          }
+        ],
+        "metadata": {
+          "instant": true,
+          "version": 1,
+          "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false
+          },
+          "designer": {
+            "orphans": []
+          },
+          "zone": "us1.make.com"
+        }
+      }
+    },
+    "meta-ad-library-saas": {
+      "slug": "meta-ad-library-saas",
+      "title": "Meta Ad Library Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/meta-ad-library-saas/",
+      "n8n": {
+        "name": "RailWatch: Meta Ad Library Alert SaaS Starter",
+        "nodes": [
+          {
+            "parameters": {
+              "content": "## Meta Ad Library Alert SaaS — n8n Starter\n\n- Monitor page: https://alerts.listingrail.com/monitors/meta-ad-library-saas/\n- Tracked fields: `status, title, updated_at, url`\n- Auth: Set `RAILWATCH_WEBHOOK_SECRET` (`rwsec_...`) from RailWatch Pro/Agency, or test keyless first via `POST https://alerts.listingrail.com/mcp`.\n",
+              "height": 220,
+              "width": 600,
+              "color": 4
+            },
+            "id": "meta-ad-library-saas-note",
+            "name": "Setup & Field Guide",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+              -260,
+              -240
+            ]
+          },
+          {
+            "parameters": {
+              "httpMethod": "POST",
+              "path": "railwatch-meta-ad-library-saas",
+              "responseMode": "onReceived",
+              "options": {
+                "rawBody": true
+              }
+            },
+            "id": "meta-ad-library-saas-webhook",
+            "name": "Receive RailWatch Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+              -240,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "jsCode": "const crypto = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sig = String(headers['x-railwatch-signature'] || headers['X-RailWatch-Signature'] || '').trim();\nconst secret = process.env.RAILWATCH_WEBHOOK_SECRET || '';\nconst body = item.json.body && typeof item.json.body === 'object' ? item.json.body : item.json;\n\nif (secret) {\n  const rawBody = item.binary?.data ? Buffer.from(item.binary.data.data, 'base64').toString('utf8') : JSON.stringify(body);\n  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');\n  const a = Buffer.from(expected, 'utf8');\n  const b = Buffer.from(sig, 'utf8');\n  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n    throw new Error('Invalid X-RailWatch-Signature header');\n  }\n}\n\nconst events = Array.isArray(body.events) ? body.events : [];\nreturn events\n  .filter((ev) => (ev.change_type === 'new_ad' || ev.change_type === 'status_change'))\n  .map((ev) => ({\n    json: {\n      delivery_id: body.delivery_id || '',\n      vertical: body.vertical || 'meta-ad-library-saas',\n      change_type: ev.change_type || 'change',\n      title: ev.title || ev.name || ev.shortcode || '',\n      summary: ev.summary || '',\n      url: ev.url || '',\n      detected_at: ev.detected_at || new Date().toISOString(),\n      payload: ev\n    }\n  }));"
+            },
+            "id": "meta-ad-library-saas-filter",
+            "name": "Verify HMAC & Filter Signal",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              60,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "select": "channel",
+              "channelId": {
+                "__rl": true,
+                "value": "",
+                "mode": "id"
+              },
+              "text": "={{ `[${$json.vertical} | ${$json.change_type}] ${$json.title}: ${$json.summary} | ${$json.url}` }}",
+              "otherOptions": {}
+            },
+            "id": "meta-ad-library-saas-slack",
+            "name": "Send Slack Alert",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.2,
+            "position": [
+              360,
+              80
+            ],
+            "disabled": true
+          }
+        ],
+        "connections": {
+          "Receive RailWatch Webhook": {
+            "main": [
+              [
+                {
+                  "node": "Verify HMAC & Filter Signal",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Verify HMAC & Filter Signal": {
+            "main": [
+              [
+                {
+                  "node": "Send Slack Alert",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "active": false,
+        "settings": {
+          "executionOrder": "v1"
+        },
+        "tags": [
+          {
+            "name": "railwatch"
+          },
+          {
+            "name": "vertical-micro-saas"
+          },
+          {
+            "name": "meta-ad-library-saas"
+          }
+        ]
+      },
+      "make": {
+        "name": "RailWatch: Meta Ad Library Alert SaaS (Make.com Blueprint)",
+        "flow": [
+          {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {},
+            "mapper": {},
+            "metadata": {
+              "designer": {
+                "x": 0,
+                "y": 0,
+                "name": "Receive Meta Ad Library Alert SaaS Webhook"
+              },
+              "notes": "Connect to https://alerts.listingrail.com/monitors/meta-ad-library-saas/ (tracked fields: status, title, updated_at, url)."
+            }
+          },
+          {
+            "id": 2,
+            "module": "builtin:BasicFeeder",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+              "array": "{{1.events}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 300,
+                "y": 0,
+                "name": "Iterate Verified Diff Events"
+              }
+            }
+          },
+          {
+            "id": 3,
+            "module": "slack:CreateMessage",
+            "version": 4,
+            "parameters": {},
+            "filter": {
+              "name": "Forward new_ad and qualified updates",
+              "conditions": [
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "new_ad",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "status_change",
+                    "o": "text:equal"
+                  }
+                ]
+              ]
+            },
+            "mapper": {
+              "channelType": "public",
+              "text": "[{{1.vertical}} | {{2.change_type}}] {{2.title}}: {{2.summary}} | {{2.url}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 620,
+                "y": 0,
+                "name": "Notify Team in Slack"
+              }
+            }
+          }
+        ],
+        "metadata": {
+          "instant": true,
+          "version": 1,
+          "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false
+          },
+          "designer": {
+            "orphans": []
+          },
+          "zone": "us1.make.com"
+        }
+      }
+    },
+    "airbnb-search-saas": {
+      "slug": "airbnb-search-saas",
+      "title": "Airbnb Price Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/airbnb-search-saas/",
+      "n8n": {
+        "name": "RailWatch: Airbnb Price Alert SaaS Starter",
+        "nodes": [
+          {
+            "parameters": {
+              "content": "## Airbnb Price Alert SaaS — n8n Starter\n\n- Monitor page: https://alerts.listingrail.com/monitors/airbnb-search-saas/\n- Tracked fields: `total_price, currency, price_display, price_qualifier, rating, review_count, badges, url`\n- Auth: Set `RAILWATCH_WEBHOOK_SECRET` (`rwsec_...`) from RailWatch Pro/Agency, or test keyless first via `POST https://alerts.listingrail.com/mcp`.\n",
+              "height": 220,
+              "width": 600,
+              "color": 4
+            },
+            "id": "airbnb-search-saas-note",
+            "name": "Setup & Field Guide",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+              -260,
+              -240
+            ]
+          },
+          {
+            "parameters": {
+              "httpMethod": "POST",
+              "path": "railwatch-airbnb-search-saas",
+              "responseMode": "onReceived",
+              "options": {
+                "rawBody": true
+              }
+            },
+            "id": "airbnb-search-saas-webhook",
+            "name": "Receive RailWatch Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+              -240,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "jsCode": "const crypto = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sig = String(headers['x-railwatch-signature'] || headers['X-RailWatch-Signature'] || '').trim();\nconst secret = process.env.RAILWATCH_WEBHOOK_SECRET || '';\nconst body = item.json.body && typeof item.json.body === 'object' ? item.json.body : item.json;\n\nif (secret) {\n  const rawBody = item.binary?.data ? Buffer.from(item.binary.data.data, 'base64').toString('utf8') : JSON.stringify(body);\n  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');\n  const a = Buffer.from(expected, 'utf8');\n  const b = Buffer.from(sig, 'utf8');\n  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n    throw new Error('Invalid X-RailWatch-Signature header');\n  }\n}\n\nconst events = Array.isArray(body.events) ? body.events : [];\nreturn events\n  .filter((ev) => (ev.change_type === 'price_drop' || ev.change_type === 'new_listing' || (Number(ev.total_price || 99999) <= Number(process.env.MAX_STAY_TOTAL || 900) && Number(ev.rating || 0) >= 4.7)))\n  .map((ev) => ({\n    json: {\n      delivery_id: body.delivery_id || '',\n      vertical: body.vertical || 'airbnb-search-saas',\n      change_type: ev.change_type || 'change',\n      title: ev.title || ev.name || ev.shortcode || '',\n      summary: ev.summary || '',\n      url: ev.url || '',\n      detected_at: ev.detected_at || new Date().toISOString(),\n      payload: ev\n    }\n  }));"
+            },
+            "id": "airbnb-search-saas-filter",
+            "name": "Verify HMAC & Filter Signal",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              60,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "select": "channel",
+              "channelId": {
+                "__rl": true,
+                "value": "",
+                "mode": "id"
+              },
+              "text": "={{ `[${$json.vertical} | ${$json.change_type}] ${$json.title}: ${$json.summary} | ${$json.url}` }}",
+              "otherOptions": {}
+            },
+            "id": "airbnb-search-saas-slack",
+            "name": "Send Slack Alert",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.2,
+            "position": [
+              360,
+              80
+            ],
+            "disabled": true
+          }
+        ],
+        "connections": {
+          "Receive RailWatch Webhook": {
+            "main": [
+              [
+                {
+                  "node": "Verify HMAC & Filter Signal",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Verify HMAC & Filter Signal": {
+            "main": [
+              [
+                {
+                  "node": "Send Slack Alert",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "active": false,
+        "settings": {
+          "executionOrder": "v1"
+        },
+        "tags": [
+          {
+            "name": "railwatch"
+          },
+          {
+            "name": "vertical-micro-saas"
+          },
+          {
+            "name": "airbnb-search-saas"
+          }
+        ]
+      },
+      "make": {
+        "name": "RailWatch: Airbnb Price Alert SaaS (Make.com Blueprint)",
+        "flow": [
+          {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {},
+            "mapper": {},
+            "metadata": {
+              "designer": {
+                "x": 0,
+                "y": 0,
+                "name": "Receive Airbnb Price Alert SaaS Webhook"
+              },
+              "notes": "Connect to https://alerts.listingrail.com/monitors/airbnb-search-saas/ (tracked fields: total_price, currency, price_display, price_qualifier, rating, review_count, badges, url)."
+            }
+          },
+          {
+            "id": 2,
+            "module": "builtin:BasicFeeder",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+              "array": "{{1.events}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 300,
+                "y": 0,
+                "name": "Iterate Verified Diff Events"
+              }
+            }
+          },
+          {
+            "id": 3,
+            "module": "slack:CreateMessage",
+            "version": 4,
+            "parameters": {},
+            "filter": {
+              "name": "Forward price_drop and qualified updates",
+              "conditions": [
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "price_drop",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "new_listing",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "rating_change",
+                    "o": "text:equal"
+                  }
+                ]
+              ]
+            },
+            "mapper": {
+              "channelType": "public",
+              "text": "[{{1.vertical}} | {{2.change_type}}] {{2.title}}: {{2.summary}} | {{2.url}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 620,
+                "y": 0,
+                "name": "Notify Team in Slack"
+              }
+            }
+          }
+        ],
+        "metadata": {
+          "instant": true,
+          "version": 1,
+          "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false
+          },
+          "designer": {
+            "orphans": []
+          },
+          "zone": "us1.make.com"
+        }
+      }
+    },
+    "job-search-api-indeed-linkedin-reed-seek-and": {
+      "slug": "job-search-api-indeed-linkedin-reed-seek-and",
+      "title": "Job Search API Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/job-search-api-indeed-linkedin-reed-seek-and/",
+      "n8n": {
+        "name": "RailWatch: Job Search API Alert SaaS Starter",
+        "nodes": [
+          {
+            "parameters": {
+              "content": "## Job Search API Alert SaaS — n8n Starter\n\n- Monitor page: https://alerts.listingrail.com/monitors/job-search-api-indeed-linkedin-reed-seek-and/\n- Tracked fields: `job_id, title, department, location, employment_type, salary_min, salary_max, url`\n- Auth: Set `RAILWATCH_WEBHOOK_SECRET` (`rwsec_...`) from RailWatch Pro/Agency, or test keyless first via `POST https://alerts.listingrail.com/mcp`.\n",
+              "height": 220,
+              "width": 600,
+              "color": 4
+            },
+            "id": "job-search-api-indeed-linkedin-reed-seek-and-note",
+            "name": "Setup & Field Guide",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+              -260,
+              -240
+            ]
+          },
+          {
+            "parameters": {
+              "httpMethod": "POST",
+              "path": "railwatch-job-search-api-indeed-linkedin-reed-seek-and",
+              "responseMode": "onReceived",
+              "options": {
+                "rawBody": true
+              }
+            },
+            "id": "job-search-api-indeed-linkedin-reed-seek-and-webhook",
+            "name": "Receive RailWatch Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+              -240,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "jsCode": "const crypto = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sig = String(headers['x-railwatch-signature'] || headers['X-RailWatch-Signature'] || '').trim();\nconst secret = process.env.RAILWATCH_WEBHOOK_SECRET || '';\nconst body = item.json.body && typeof item.json.body === 'object' ? item.json.body : item.json;\n\nif (secret) {\n  const rawBody = item.binary?.data ? Buffer.from(item.binary.data.data, 'base64').toString('utf8') : JSON.stringify(body);\n  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');\n  const a = Buffer.from(expected, 'utf8');\n  const b = Buffer.from(sig, 'utf8');\n  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n    throw new Error('Invalid X-RailWatch-Signature header');\n  }\n}\n\nconst events = Array.isArray(body.events) ? body.events : [];\nreturn events\n  .filter((ev) => ((ev.change_type === 'new_job' || ev.change_type === 'salary_change') && Boolean(ev.job_id)))\n  .map((ev) => ({\n    json: {\n      delivery_id: body.delivery_id || '',\n      vertical: body.vertical || 'job-search-api-indeed-linkedin-reed-seek-and',\n      change_type: ev.change_type || 'change',\n      title: ev.title || ev.name || ev.shortcode || '',\n      summary: ev.summary || '',\n      url: ev.url || '',\n      detected_at: ev.detected_at || new Date().toISOString(),\n      payload: ev\n    }\n  }));"
+            },
+            "id": "job-search-api-indeed-linkedin-reed-seek-and-filter",
+            "name": "Verify HMAC & Filter Signal",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              60,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "select": "channel",
+              "channelId": {
+                "__rl": true,
+                "value": "",
+                "mode": "id"
+              },
+              "text": "={{ `[${$json.vertical} | ${$json.change_type}] ${$json.title}: ${$json.summary} | ${$json.url}` }}",
+              "otherOptions": {}
+            },
+            "id": "job-search-api-indeed-linkedin-reed-seek-and-slack",
+            "name": "Send Slack Alert",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.2,
+            "position": [
+              360,
+              80
+            ],
+            "disabled": true
+          }
+        ],
+        "connections": {
+          "Receive RailWatch Webhook": {
+            "main": [
+              [
+                {
+                  "node": "Verify HMAC & Filter Signal",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Verify HMAC & Filter Signal": {
+            "main": [
+              [
+                {
+                  "node": "Send Slack Alert",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "active": false,
+        "settings": {
+          "executionOrder": "v1"
+        },
+        "tags": [
+          {
+            "name": "railwatch"
+          },
+          {
+            "name": "vertical-micro-saas"
+          },
+          {
+            "name": "job-search-api-indeed-linkedin-reed-seek-and"
+          }
+        ]
+      },
+      "make": {
+        "name": "RailWatch: Job Search API Alert SaaS (Make.com Blueprint)",
+        "flow": [
+          {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {},
+            "mapper": {},
+            "metadata": {
+              "designer": {
+                "x": 0,
+                "y": 0,
+                "name": "Receive Job Search API Alert SaaS Webhook"
+              },
+              "notes": "Connect to https://alerts.listingrail.com/monitors/job-search-api-indeed-linkedin-reed-seek-and/ (tracked fields: job_id, title, department, location, employment_type, salary_min, salary_max, url)."
+            }
+          },
+          {
+            "id": 2,
+            "module": "builtin:BasicFeeder",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+              "array": "{{1.events}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 300,
+                "y": 0,
+                "name": "Iterate Verified Diff Events"
+              }
+            }
+          },
+          {
+            "id": 3,
+            "module": "slack:CreateMessage",
+            "version": 4,
+            "parameters": {},
+            "filter": {
+              "name": "Forward new_job and qualified updates",
+              "conditions": [
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "new_job",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "salary_change",
+                    "o": "text:equal"
+                  }
+                ]
+              ]
+            },
+            "mapper": {
+              "channelType": "public",
+              "text": "[{{1.vertical}} | {{2.change_type}}] {{2.title}}: {{2.summary}} | {{2.url}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 620,
+                "y": 0,
+                "name": "Notify Team in Slack"
+              }
+            }
+          }
+        ],
+        "metadata": {
+          "instant": true,
+          "version": 1,
+          "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false
+          },
+          "designer": {
+            "orphans": []
+          },
+          "zone": "us1.make.com"
+        }
+      }
+    },
+    "real-estate-agent-lead-saas": {
+      "slug": "real-estate-agent-lead-saas",
+      "title": "Real Estate Agent & Agency Lead Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/real-estate-agent-lead-saas/",
+      "n8n": {
+        "name": "RailWatch: Real Estate Agent & Agency Lead Alert SaaS Starter",
+        "nodes": [
+          {
+            "parameters": {
+              "content": "## Real Estate Agent & Agency Lead Alert SaaS — n8n Starter\n\n- Monitor page: https://alerts.listingrail.com/monitors/real-estate-agent-lead-saas/\n- Tracked fields: `name, listing_type, primary_email, phone, address, lead_score, availability, url`\n- Auth: Set `RAILWATCH_WEBHOOK_SECRET` (`rwsec_...`) from RailWatch Pro/Agency, or test keyless first via `POST https://alerts.listingrail.com/mcp`.\n",
+              "height": 220,
+              "width": 600,
+              "color": 4
+            },
+            "id": "real-estate-agent-lead-saas-note",
+            "name": "Setup & Field Guide",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+              -260,
+              -240
+            ]
+          },
+          {
+            "parameters": {
+              "httpMethod": "POST",
+              "path": "railwatch-real-estate-agent-lead-saas",
+              "responseMode": "onReceived",
+              "options": {
+                "rawBody": true
+              }
+            },
+            "id": "real-estate-agent-lead-saas-webhook",
+            "name": "Receive RailWatch Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+              -240,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "jsCode": "const crypto = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sig = String(headers['x-railwatch-signature'] || headers['X-RailWatch-Signature'] || '').trim();\nconst secret = process.env.RAILWATCH_WEBHOOK_SECRET || '';\nconst body = item.json.body && typeof item.json.body === 'object' ? item.json.body : item.json;\n\nif (secret) {\n  const rawBody = item.binary?.data ? Buffer.from(item.binary.data.data, 'base64').toString('utf8') : JSON.stringify(body);\n  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');\n  const a = Buffer.from(expected, 'utf8');\n  const b = Buffer.from(sig, 'utf8');\n  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n    throw new Error('Invalid X-RailWatch-Signature header');\n  }\n}\n\nconst events = Array.isArray(body.events) ? body.events : [];\nreturn events\n  .filter((ev) => ((ev.change_type === 'new_lead' || ev.change_type === 'contact_update') && Number(ev.lead_score || 0) >= Number(process.env.MIN_LEAD_SCORE || 75) && Boolean(ev.primary_email || ev.phone)))\n  .map((ev) => ({\n    json: {\n      delivery_id: body.delivery_id || '',\n      vertical: body.vertical || 'real-estate-agent-lead-saas',\n      change_type: ev.change_type || 'change',\n      title: ev.title || ev.name || ev.shortcode || '',\n      summary: ev.summary || '',\n      url: ev.url || '',\n      detected_at: ev.detected_at || new Date().toISOString(),\n      payload: ev\n    }\n  }));"
+            },
+            "id": "real-estate-agent-lead-saas-filter",
+            "name": "Verify HMAC & Filter Signal",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              60,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "select": "channel",
+              "channelId": {
+                "__rl": true,
+                "value": "",
+                "mode": "id"
+              },
+              "text": "={{ `[${$json.vertical} | ${$json.change_type}] ${$json.title}: ${$json.summary} | ${$json.url}` }}",
+              "otherOptions": {}
+            },
+            "id": "real-estate-agent-lead-saas-slack",
+            "name": "Send Slack Alert",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.2,
+            "position": [
+              360,
+              80
+            ],
+            "disabled": true
+          }
+        ],
+        "connections": {
+          "Receive RailWatch Webhook": {
+            "main": [
+              [
+                {
+                  "node": "Verify HMAC & Filter Signal",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Verify HMAC & Filter Signal": {
+            "main": [
+              [
+                {
+                  "node": "Send Slack Alert",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "active": false,
+        "settings": {
+          "executionOrder": "v1"
+        },
+        "tags": [
+          {
+            "name": "railwatch"
+          },
+          {
+            "name": "vertical-micro-saas"
+          },
+          {
+            "name": "real-estate-agent-lead-saas"
+          }
+        ]
+      },
+      "make": {
+        "name": "RailWatch: Real Estate Agent & Agency Lead Alert SaaS (Make.com Blueprint)",
+        "flow": [
+          {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {},
+            "mapper": {},
+            "metadata": {
+              "designer": {
+                "x": 0,
+                "y": 0,
+                "name": "Receive Real Estate Agent & Agency Lead Alert SaaS Webhook"
+              },
+              "notes": "Connect to https://alerts.listingrail.com/monitors/real-estate-agent-lead-saas/ (tracked fields: name, listing_type, primary_email, phone, address, lead_score, availability, url)."
+            }
+          },
+          {
+            "id": 2,
+            "module": "builtin:BasicFeeder",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+              "array": "{{1.events}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 300,
+                "y": 0,
+                "name": "Iterate Verified Diff Events"
+              }
+            }
+          },
+          {
+            "id": 3,
+            "module": "slack:CreateMessage",
+            "version": 4,
+            "parameters": {},
+            "filter": {
+              "name": "Forward new_lead and qualified updates",
+              "conditions": [
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "new_lead",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "contact_update",
+                    "o": "text:equal"
+                  }
+                ]
+              ]
+            },
+            "mapper": {
+              "channelType": "public",
+              "text": "[{{1.vertical}} | {{2.change_type}}] {{2.title}}: {{2.summary}} | {{2.url}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 620,
+                "y": 0,
+                "name": "Notify Team in Slack"
+              }
+            }
+          }
+        ],
+        "metadata": {
+          "instant": true,
+          "version": 1,
+          "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false
+          },
+          "designer": {
+            "orphans": []
+          },
+          "zone": "us1.make.com"
+        }
+      }
+    },
+    "instagram-posts-saas": {
+      "slug": "instagram-posts-saas",
+      "title": "Instagram Profile Feed Alerts",
+      "monitor_url": "https://alerts.listingrail.com/monitors/instagram-posts-saas/",
+      "n8n": {
+        "name": "RailWatch: Instagram Profile Feed Alerts Starter",
+        "nodes": [
+          {
+            "parameters": {
+              "content": "## Instagram Profile Feed Alerts — n8n Starter\n\n- Monitor page: https://alerts.listingrail.com/monitors/instagram-posts-saas/\n- Tracked fields: `shortcode, url, caption, like_count, comment_count, owner_username, taken_at`\n- Auth: Set `RAILWATCH_WEBHOOK_SECRET` (`rwsec_...`) from RailWatch Pro/Agency, or test keyless first via `POST https://alerts.listingrail.com/mcp`.\n",
+              "height": 220,
+              "width": 600,
+              "color": 4
+            },
+            "id": "instagram-posts-saas-note",
+            "name": "Setup & Field Guide",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+              -260,
+              -240
+            ]
+          },
+          {
+            "parameters": {
+              "httpMethod": "POST",
+              "path": "railwatch-instagram-posts-saas",
+              "responseMode": "onReceived",
+              "options": {
+                "rawBody": true
+              }
+            },
+            "id": "instagram-posts-saas-webhook",
+            "name": "Receive RailWatch Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+              -240,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "jsCode": "const crypto = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sig = String(headers['x-railwatch-signature'] || headers['X-RailWatch-Signature'] || '').trim();\nconst secret = process.env.RAILWATCH_WEBHOOK_SECRET || '';\nconst body = item.json.body && typeof item.json.body === 'object' ? item.json.body : item.json;\n\nif (secret) {\n  const rawBody = item.binary?.data ? Buffer.from(item.binary.data.data, 'base64').toString('utf8') : JSON.stringify(body);\n  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');\n  const a = Buffer.from(expected, 'utf8');\n  const b = Buffer.from(sig, 'utf8');\n  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n    throw new Error('Invalid X-RailWatch-Signature header');\n  }\n}\n\nconst events = Array.isArray(body.events) ? body.events : [];\nreturn events\n  .filter((ev) => (ev.change_type === 'new_post' || ev.change_type === 'caption_edit'))\n  .map((ev) => ({\n    json: {\n      delivery_id: body.delivery_id || '',\n      vertical: body.vertical || 'instagram-posts-saas',\n      change_type: ev.change_type || 'change',\n      title: ev.title || ev.name || ev.shortcode || '',\n      summary: ev.summary || '',\n      url: ev.url || '',\n      detected_at: ev.detected_at || new Date().toISOString(),\n      payload: ev\n    }\n  }));"
+            },
+            "id": "instagram-posts-saas-filter",
+            "name": "Verify HMAC & Filter Signal",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              60,
+              80
+            ]
+          },
+          {
+            "parameters": {
+              "select": "channel",
+              "channelId": {
+                "__rl": true,
+                "value": "",
+                "mode": "id"
+              },
+              "text": "={{ `[${$json.vertical} | ${$json.change_type}] ${$json.title}: ${$json.summary} | ${$json.url}` }}",
+              "otherOptions": {}
+            },
+            "id": "instagram-posts-saas-slack",
+            "name": "Send Slack Alert",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.2,
+            "position": [
+              360,
+              80
+            ],
+            "disabled": true
+          }
+        ],
+        "connections": {
+          "Receive RailWatch Webhook": {
+            "main": [
+              [
+                {
+                  "node": "Verify HMAC & Filter Signal",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Verify HMAC & Filter Signal": {
+            "main": [
+              [
+                {
+                  "node": "Send Slack Alert",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "active": false,
+        "settings": {
+          "executionOrder": "v1"
+        },
+        "tags": [
+          {
+            "name": "railwatch"
+          },
+          {
+            "name": "vertical-micro-saas"
+          },
+          {
+            "name": "instagram-posts-saas"
+          }
+        ]
+      },
+      "make": {
+        "name": "RailWatch: Instagram Profile Feed Alerts (Make.com Blueprint)",
+        "flow": [
+          {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {},
+            "mapper": {},
+            "metadata": {
+              "designer": {
+                "x": 0,
+                "y": 0,
+                "name": "Receive Instagram Profile Feed Alerts Webhook"
+              },
+              "notes": "Connect to https://alerts.listingrail.com/monitors/instagram-posts-saas/ (tracked fields: shortcode, url, caption, like_count, comment_count, owner_username, taken_at)."
+            }
+          },
+          {
+            "id": 2,
+            "module": "builtin:BasicFeeder",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+              "array": "{{1.events}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 300,
+                "y": 0,
+                "name": "Iterate Verified Diff Events"
+              }
+            }
+          },
+          {
+            "id": 3,
+            "module": "slack:CreateMessage",
+            "version": 4,
+            "parameters": {},
+            "filter": {
+              "name": "Forward new_post and qualified updates",
+              "conditions": [
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "new_post",
+                    "o": "text:equal"
+                  }
+                ],
+                [
+                  {
+                    "a": "{{2.change_type}}",
+                    "b": "caption_edit",
+                    "o": "text:equal"
+                  }
+                ]
+              ]
+            },
+            "mapper": {
+              "channelType": "public",
+              "text": "[{{1.vertical}} | {{2.change_type}}] {{2.title}}: {{2.summary}} | {{2.url}}"
+            },
+            "metadata": {
+              "designer": {
+                "x": 620,
+                "y": 0,
+                "name": "Notify Team in Slack"
+              }
+            }
+          }
+        ],
+        "metadata": {
+          "instant": true,
+          "version": 1,
+          "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false
+          },
+          "designer": {
+            "orphans": []
+          },
+          "zone": "us1.make.com"
+        }
+      }
+    }
+  }
+}

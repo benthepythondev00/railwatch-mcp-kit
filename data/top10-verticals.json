@@ -1,0 +1,266 @@
+{
+  "updated": "2026-12-25",
+  "factory": "vertical_micro_saas",
+  "ranking_source": "GSC 28d impressions on https://alerts.listingrail.com/ (2026-11-25..2026-12-22)",
+  "count": 10,
+  "verticals": [
+    {
+      "rank": 1,
+      "slug": "arbeitsagentur-jobs-saas",
+      "title": "Arbeitsagentur Jobs Alert SaaS",
+      "category": "HR & Recruiting",
+      "monitor_url": "https://alerts.listingrail.com/monitors/arbeitsagentur-jobs-saas/",
+      "gsc_impressions_28d": 6,
+      "gsc_position": 11.2,
+      "tracked_fields": [
+        "title",
+        "department",
+        "location",
+        "salary_max",
+        "url"
+      ],
+      "event_types": [
+        "new_job",
+        "salary_change",
+        "location_change"
+      ],
+      "n8n_workflow": "workflows/n8n/arbeitsagentur-jobs-saas-starter.json",
+      "make_blueprint": "workflows/make/arbeitsagentur-jobs-saas-starter.blueprint.json",
+      "sample_payload": "examples/sample-arbeitsagentur-jobs-saas.json",
+      "expected_flagged": 2
+    },
+    {
+      "rank": 2,
+      "slug": "aliexpress-product-saas",
+      "title": "AliExpress Product Alert SaaS",
+      "category": "E-Commerce & Sourcing",
+      "monitor_url": "https://alerts.listingrail.com/monitors/aliexpress-product-saas/",
+      "gsc_impressions_28d": 5,
+      "gsc_position": 9.8,
+      "tracked_fields": [
+        "price",
+        "originalPrice",
+        "discountPercent",
+        "lowestPrice30Days",
+        "totalStock",
+        "available",
+        "shippingFee",
+        "url"
+      ],
+      "event_types": [
+        "price_drop",
+        "stock_out",
+        "restock"
+      ],
+      "n8n_workflow": "workflows/n8n/aliexpress-product-saas-starter.json",
+      "make_blueprint": "workflows/make/aliexpress-product-saas-starter.blueprint.json",
+      "sample_payload": "examples/sample-aliexpress-product-saas.json",
+      "expected_flagged": 2
+    },
+    {
+      "rank": 3,
+      "slug": "relocate-me-jobs-saas",
+      "title": "Relocate.me Jobs Alert SaaS",
+      "category": "HR & Recruiting",
+      "monitor_url": "https://alerts.listingrail.com/monitors/relocate-me-jobs-saas/",
+      "gsc_impressions_28d": 4,
+      "gsc_position": 2.2,
+      "tracked_fields": [
+        "title",
+        "department",
+        "location",
+        "salary_max",
+        "url"
+      ],
+      "event_types": [
+        "new_job",
+        "salary_change"
+      ],
+      "n8n_workflow": "workflows/n8n/relocate-me-jobs-saas-starter.json",
+      "make_blueprint": "workflows/make/relocate-me-jobs-saas-starter.blueprint.json",
+      "sample_payload": "examples/sample-relocate-me-jobs-saas.json",
+      "expected_flagged": 2
+    },
+    {
+      "rank": 4,
+      "slug": "instagram-post-scraper3-saas",
+      "title": "Instagram Single-Post Change Alerts",
+      "category": "Social & Creator Ops",
+      "monitor_url": "https://alerts.listingrail.com/monitors/instagram-post-scraper3-saas/",
+      "gsc_impressions_28d": 4,
+      "gsc_position": 2.5,
+      "tracked_fields": [
+        "shortcode",
+        "url",
+        "caption",
+        "like_count",
+        "comment_count",
+        "owner_username",
+        "taken_at"
+      ],
+      "event_types": [
+        "caption_edit",
+        "engagement_spike",
+        "comment_surge"
+      ],
+      "n8n_workflow": "workflows/n8n/instagram-post-scraper3-saas-starter.json",
+      "make_blueprint": "workflows/make/instagram-post-scraper3-saas-starter.blueprint.json",
+      "sample_payload": "examples/sample-instagram-post-scraper3-saas.json",
+      "expected_flagged": 2
+    },
+    {
+      "rank": 5,
+      "slug": "facebook-profile-saas",
+      "title": "Facebook Profile Alert SaaS",
+      "category": "Social & Brand Monitoring",
+      "monitor_url": "https://alerts.listingrail.com/monitors/facebook-profile-saas/",
+      "gsc_impressions_28d": 4,
+      "gsc_position": 4.8,
+      "tracked_fields": [
+        "status",
+        "title",
+        "updated_at",
+        "url"
+      ],
+      "event_types": [
+        "status_change",
+        "profile_update"
+      ],
+      "n8n_workflow": "workflows/n8n/facebook-profile-saas-starter.json",
+      "make_blueprint": "workflows/make/facebook-profile-saas-starter.blueprint.json",
+      "sample_payload": "examples/sample-facebook-profile-saas.json",
+      "expected_flagged": 2
+    },
+    {
+      "rank": 6,
+      "slug": "meta-ad-library-saas",
+      "title": "Meta Ad Library Alert SaaS",
+      "category": "Competitive Ad Intelligence",
+      "monitor_url": "https://alerts.listingrail.com/monitors/meta-ad-library-saas/",
+      "gsc_impressions_28d": 4,
+      "gsc_position": 5.5,
+      "tracked_fields": [
+        "status",
+        "title",
+        "updated_at",
+        "url"
+      ],
+      "event_types": [
+        "new_ad",
+        "status_change"
+      ],
+      "n8n_workflow": "workflows/n8n/meta-ad-library-saas-starter.json",
+      "make_blueprint": "workflows/make/meta-ad-library-saas-starter.blueprint.json",
+      "sample_payload": "examples/sample-meta-ad-library-saas.json",
+      "expected_flagged": 2
+    },
+    {
+      "rank": 7,
+      "slug": "airbnb-search-saas",
+      "title": "Airbnb Price Alert SaaS",
+      "category": "Short-Term Rentals & Travel",
+      "monitor_url": "https://alerts.listingrail.com/monitors/airbnb-search-saas/",
+      "gsc_impressions_28d": 4,
+      "gsc_position": 6.0,
+      "tracked_fields": [
+        "total_price",
+        "currency",
+        "price_display",
+        "price_qualifier",
+        "rating",
+        "review_count",
+        "badges",
+        "url"
+      ],
+      "event_types": [
+        "price_drop",
+        "new_listing",
+        "rating_change"
+      ],
+      "n8n_workflow": "workflows/n8n/airbnb-search-saas-starter.json",
+      "make_blueprint": "workflows/make/airbnb-search-saas-starter.blueprint.json",
+      "sample_payload": "examples/sample-airbnb-search-saas.json",
+      "expected_flagged": 2
+    },
+    {
+      "rank": 8,
+      "slug": "job-search-api-indeed-linkedin-reed-seek-and",
+      "title": "Job Search API Alert SaaS",
+      "category": "Multi-Board Hiring Signals",
+      "monitor_url": "https://alerts.listingrail.com/monitors/job-search-api-indeed-linkedin-reed-seek-and/",
+      "gsc_impressions_28d": 4,
+      "gsc_position": 6.0,
+      "tracked_fields": [
+        "job_id",
+        "title",
+        "department",
+        "location",
+        "employment_type",
+        "salary_min",
+        "salary_max",
+        "url"
+      ],
+      "event_types": [
+        "new_job",
+        "salary_change"
+      ],
+      "n8n_workflow": "workflows/n8n/job-search-api-indeed-linkedin-reed-seek-and-starter.json",
+      "make_blueprint": "workflows/make/job-search-api-indeed-linkedin-reed-seek-and-starter.blueprint.json",
+      "sample_payload": "examples/sample-job-search-api-indeed-linkedin-reed-seek-and.json",
+      "expected_flagged": 2
+    },
+    {
+      "rank": 9,
+      "slug": "real-estate-agent-lead-saas",
+      "title": "Real Estate Agent & Agency Lead Alert SaaS",
+      "category": "Real Estate B2B Leads",
+      "monitor_url": "https://alerts.listingrail.com/monitors/real-estate-agent-lead-saas/",
+      "gsc_impressions_28d": 4,
+      "gsc_position": 14.5,
+      "tracked_fields": [
+        "name",
+        "listing_type",
+        "primary_email",
+        "phone",
+        "address",
+        "lead_score",
+        "availability",
+        "url"
+      ],
+      "event_types": [
+        "new_lead",
+        "contact_update"
+      ],
+      "n8n_workflow": "workflows/n8n/real-estate-agent-lead-saas-starter.json",
+      "make_blueprint": "workflows/make/real-estate-agent-lead-saas-starter.blueprint.json",
+      "sample_payload": "examples/sample-real-estate-agent-lead-saas.json",
+      "expected_flagged": 2
+    },
+    {
+      "rank": 10,
+      "slug": "instagram-posts-saas",
+      "title": "Instagram Profile Feed Alerts",
+      "category": "Social & Creator Ops",
+      "monitor_url": "https://alerts.listingrail.com/monitors/instagram-posts-saas/",
+      "gsc_impressions_28d": 3,
+      "gsc_position": 4.0,
+      "tracked_fields": [
+        "shortcode",
+        "url",
+        "caption",
+        "like_count",
+        "comment_count",
+        "owner_username",
+        "taken_at"
+      ],
+      "event_types": [
+        "new_post",
+        "caption_edit"
+      ],
+      "n8n_workflow": "workflows/n8n/instagram-posts-saas-starter.json",
+      "make_blueprint": "workflows/make/instagram-posts-saas-starter.blueprint.json",
+      "sample_payload": "examples/sample-instagram-posts-saas.json",
+      "expected_flagged": 2
+    }
+  ]
+}

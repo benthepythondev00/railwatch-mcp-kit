@@ -1,0 +1,54 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "railwatch-mcp-kit",
+      "version": "1.1.0",
+      "dateModified": "2026-12-25",
+      "description": "Open-source MIT MCP stdio wrapper (Node.js 18+ and Python 3.10+, zero dependencies), 8 AI client configs, and Top 10 vertical micro-SaaS n8n/Make workflow exporter for RailWatch's live field-level change monitors.",
+      "codeRepository": "https://github.com/benthepythondev00/railwatch-mcp-kit",
+      "license": "https://opensource.org/licenses/MIT",
+      "programmingLanguage": ["JavaScript", "Python"],
+      "runtimePlatform": ["Node.js 18+", "Python 3.10+"],
+      "author": {
+        "@type": "Organization",
+        "name": "Listingrail / RailWatch",
+        "url": "https://alerts.listingrail.com/"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "RailWatch by Listingrail",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web",
+      "url": "https://alerts.listingrail.com/",
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Free Trial",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        {
+          "@type": "Offer",
+          "name": "Starter",
+          "price": "9",
+          "priceCurrency": "USD"
+        },
+        {
+          "@type": "Offer",
+          "name": "Pro",
+          "price": "29",
+          "priceCurrency": "USD"
+        },
+        {
+          "@type": "Offer",
+          "name": "Agency",
+          "price": "99",
+          "priceCurrency": "USD"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "railwatch": {
+      "url": "https://alerts.listingrail.com/mcp"
+    },
+    "railwatch-stdio": {
+      "command": "node",
+      "args": ["./src/server.mjs"],
+      "env": {
+        "RAILWATCH_MCP_URL": "https://alerts.listingrail.com/mcp"
+      }
+    }
+  }
+}

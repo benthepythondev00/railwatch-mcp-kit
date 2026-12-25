@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "railwatch": {
+      "serverUrl": "https://alerts.listingrail.com/mcp"
+    }
+  }
+}

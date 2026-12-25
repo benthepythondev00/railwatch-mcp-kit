@@ -1,0 +1,552 @@
+{
+  "updated": "2026-12-25",
+  "factory": "vertical_micro_saas",
+  "audit_source": {
+    "gsc_property": "https://alerts.listingrail.com/",
+    "gsc_window": "2026-11-25..2026-12-22",
+    "total_published_factory_artifacts": 100,
+    "top_n_attached": 10,
+    "rivers": [
+      "verified_gsc_intent",
+      "ai_organic",
+      "n8n_templates",
+      "mcp_registry",
+      "shopify_app",
+      "atlassian_forge"
+    ],
+    "shopify_partners_token_state": "blocked_existing_job_0b5f17382493419f",
+    "atlassian_forge_credentials_present": true
+  },
+  "artifacts": [
+    {
+      "rank": 1,
+      "slug": "arbeitsagentur-jobs-saas",
+      "title": "Arbeitsagentur Jobs Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/arbeitsagentur-jobs-saas/",
+      "verified_gsc_intent": {
+        "gsc_property": "https://alerts.listingrail.com/",
+        "impressions_28d": 6,
+        "position": 11.2,
+        "target_queries": [
+          "arbeitsagentur job alert webhook n8n",
+          "germany job board change monitor alerts"
+        ],
+        "status": "verified_live_http_200"
+      },
+      "ai_organic": {
+        "llms_txt": "https://alerts.listingrail.com/llms.txt",
+        "mcp_repo_llms_txt": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/llms.txt",
+        "schema_jsonld": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/schema.jsonld",
+        "status": "attached"
+      },
+      "n8n_templates": {
+        "status": "attached_mit_and_hub_kit",
+        "n8n_category": "HR",
+        "hub_title": "Arbeitsagentur Germany Job-Board Alerts (New Roles & Salary Changes -> Slack/Jira)",
+        "workflow_json_path": "workflows/n8n/arbeitsagentur-jobs-saas-starter.json",
+        "make_blueprint_path": "workflows/make/arbeitsagentur-jobs-saas-starter.blueprint.json",
+        "raw_json_url": "https://raw.githubusercontent.com/benthepythondev00/railwatch-n8n-make-templates/main/workflows/n8n/arbeitsagentur-jobs-saas-starter.json"
+      },
+      "mcp_registry": {
+        "status": "attached_stdio_and_remote_mcp",
+        "server_name": "io.github.benthepythondev00/railwatch",
+        "remote_mcp_url": "https://alerts.listingrail.com/mcp",
+        "mcp_repo": "https://github.com/benthepythondev00/railwatch-mcp-kit",
+        "tools": [
+          "get_vertical_details",
+          "list_top10_verticals",
+          "get_workflow_template",
+          "create_free_monitor"
+        ]
+      },
+      "shopify_app": {
+        "fit": "not_applicable_non_ecommerce",
+        "status": "skipped_domain_mismatch"
+      },
+      "atlassian_forge": {
+        "fit": "high_jira_recruiting_trigger",
+        "status": "kit_ready",
+        "jira_issue_type": "Task",
+        "use_case": "Auto-create Jira recruiting/staffing intake tasks when high-signal German roles appear on Arbeitsagentur."
+      }
+    },
+    {
+      "rank": 2,
+      "slug": "aliexpress-product-saas",
+      "title": "AliExpress Product Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/aliexpress-product-saas/",
+      "verified_gsc_intent": {
+        "gsc_property": "https://alerts.listingrail.com/",
+        "impressions_28d": 5,
+        "position": 9.8,
+        "target_queries": [
+          "aliexpress price drop stock alert webhook n8n",
+          "shopify supplier stockout alert aliexpress"
+        ],
+        "status": "verified_live_http_200"
+      },
+      "ai_organic": {
+        "llms_txt": "https://alerts.listingrail.com/llms.txt",
+        "mcp_repo_llms_txt": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/llms.txt",
+        "schema_jsonld": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/schema.jsonld",
+        "status": "attached"
+      },
+      "n8n_templates": {
+        "status": "attached_mit_and_hub_kit",
+        "n8n_category": "Sales",
+        "hub_title": "AliExpress Supplier Price-Drop & Stock-Out Alerts (HMAC Webhook -> Slack/Shopify Ops)",
+        "workflow_json_path": "workflows/n8n/aliexpress-product-saas-starter.json",
+        "make_blueprint_path": "workflows/make/aliexpress-product-saas-starter.blueprint.json",
+        "raw_json_url": "https://raw.githubusercontent.com/benthepythondev00/railwatch-n8n-make-templates/main/workflows/n8n/aliexpress-product-saas-starter.json"
+      },
+      "mcp_registry": {
+        "status": "attached_stdio_and_remote_mcp",
+        "server_name": "io.github.benthepythondev00/railwatch",
+        "remote_mcp_url": "https://alerts.listingrail.com/mcp",
+        "mcp_repo": "https://github.com/benthepythondev00/railwatch-mcp-kit",
+        "tools": [
+          "get_vertical_details",
+          "list_top10_verticals",
+          "get_workflow_template",
+          "create_free_monitor"
+        ]
+      },
+      "shopify_app": {
+        "fit": "high_merchant_supplier_alerts",
+        "status": "kit_ready_blocked_on_shopify_partners_token",
+        "blocking_job": "job_0b5f17382493419f",
+        "use_case": "Alert Shopify dropshippers and DTC sourcing teams before an AliExpress supplier stocks out or raises shipping fees."
+      },
+      "atlassian_forge": {
+        "fit": "medium_ops_procurement",
+        "status": "kit_ready",
+        "jira_issue_type": "Incident",
+        "use_case": "Open a Jira ops ticket when a tracked sourcing SKU drops below 15 units or goes unavailable."
+      }
+    },
+    {
+      "rank": 3,
+      "slug": "relocate-me-jobs-saas",
+      "title": "Relocate.me Jobs Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/relocate-me-jobs-saas/",
+      "verified_gsc_intent": {
+        "gsc_property": "https://alerts.listingrail.com/",
+        "impressions_28d": 4,
+        "position": 2.2,
+        "target_queries": [
+          "relocate me job alerts webhook n8n",
+          "visa sponsorship tech jobs alert automation"
+        ],
+        "status": "verified_live_http_200"
+      },
+      "ai_organic": {
+        "llms_txt": "https://alerts.listingrail.com/llms.txt",
+        "mcp_repo_llms_txt": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/llms.txt",
+        "schema_jsonld": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/schema.jsonld",
+        "status": "attached"
+      },
+      "n8n_templates": {
+        "status": "attached_mit_and_hub_kit",
+        "n8n_category": "HR",
+        "hub_title": "Relocate.me Visa-Sponsored Tech Job Alerts (Webhook -> Slack/Sheets/Jira)",
+        "workflow_json_path": "workflows/n8n/relocate-me-jobs-saas-starter.json",
+        "make_blueprint_path": "workflows/make/relocate-me-jobs-saas-starter.blueprint.json",
+        "raw_json_url": "https://raw.githubusercontent.com/benthepythondev00/railwatch-n8n-make-templates/main/workflows/n8n/relocate-me-jobs-saas-starter.json"
+      },
+      "mcp_registry": {
+        "status": "attached_stdio_and_remote_mcp",
+        "server_name": "io.github.benthepythondev00/railwatch",
+        "remote_mcp_url": "https://alerts.listingrail.com/mcp",
+        "mcp_repo": "https://github.com/benthepythondev00/railwatch-mcp-kit",
+        "tools": [
+          "get_vertical_details",
+          "list_top10_verticals",
+          "get_workflow_template",
+          "create_free_monitor"
+        ]
+      },
+      "shopify_app": {
+        "fit": "not_applicable_non_ecommerce",
+        "status": "skipped_domain_mismatch"
+      },
+      "atlassian_forge": {
+        "fit": "high_jira_recruiting_trigger",
+        "status": "kit_ready",
+        "jira_issue_type": "Task",
+        "use_case": "Create Jira recruiting benchmark tasks when competitors open visa-sponsored roles in EU/UK hubs."
+      }
+    },
+    {
+      "rank": 4,
+      "slug": "instagram-post-scraper3-saas",
+      "title": "Instagram Single-Post Change Alerts",
+      "monitor_url": "https://alerts.listingrail.com/monitors/instagram-post-scraper3-saas/",
+      "verified_gsc_intent": {
+        "gsc_property": "https://alerts.listingrail.com/",
+        "impressions_28d": 4,
+        "position": 2.5,
+        "target_queries": [
+          "instagram post caption engagement change alert n8n",
+          "track instagram post edits webhook"
+        ],
+        "status": "verified_live_http_200"
+      },
+      "ai_organic": {
+        "llms_txt": "https://alerts.listingrail.com/llms.txt",
+        "mcp_repo_llms_txt": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/llms.txt",
+        "schema_jsonld": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/schema.jsonld",
+        "status": "attached"
+      },
+      "n8n_templates": {
+        "status": "attached_mit_and_hub_kit",
+        "n8n_category": "Marketing",
+        "hub_title": "Instagram Single-Post Caption & Engagement Spike Alerts (Webhook -> Slack/Sheets)",
+        "workflow_json_path": "workflows/n8n/instagram-post-scraper3-saas-starter.json",
+        "make_blueprint_path": "workflows/make/instagram-post-scraper3-saas-starter.blueprint.json",
+        "raw_json_url": "https://raw.githubusercontent.com/benthepythondev00/railwatch-n8n-make-templates/main/workflows/n8n/instagram-post-scraper3-saas-starter.json"
+      },
+      "mcp_registry": {
+        "status": "attached_stdio_and_remote_mcp",
+        "server_name": "io.github.benthepythondev00/railwatch",
+        "remote_mcp_url": "https://alerts.listingrail.com/mcp",
+        "mcp_repo": "https://github.com/benthepythondev00/railwatch-mcp-kit",
+        "tools": [
+          "get_vertical_details",
+          "list_top10_verticals",
+          "get_workflow_template",
+          "create_free_monitor"
+        ]
+      },
+      "shopify_app": {
+        "fit": "medium_influencer_campaign_qa",
+        "status": "kit_ready_blocked_on_shopify_partners_token",
+        "blocking_job": "job_0b5f17382493419f",
+        "use_case": "Verify sponsored creator posts keep the agreed discount code and link-in-bio CTA live."
+      },
+      "atlassian_forge": {
+        "fit": "medium_marketing_campaign_qa",
+        "status": "kit_ready",
+        "jira_issue_type": "Task",
+        "use_case": "Flag caption edits or sudden comment surges on tracked brand/creator posts in Jira Marketing."
+      }
+    },
+    {
+      "rank": 5,
+      "slug": "facebook-profile-saas",
+      "title": "Facebook Profile Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/facebook-profile-saas/",
+      "verified_gsc_intent": {
+        "gsc_property": "https://alerts.listingrail.com/",
+        "impressions_28d": 4,
+        "position": 4.8,
+        "target_queries": [
+          "facebook page status change alert webhook n8n",
+          "monitor competitor facebook profile updates"
+        ],
+        "status": "verified_live_http_200"
+      },
+      "ai_organic": {
+        "llms_txt": "https://alerts.listingrail.com/llms.txt",
+        "mcp_repo_llms_txt": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/llms.txt",
+        "schema_jsonld": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/schema.jsonld",
+        "status": "attached"
+      },
+      "n8n_templates": {
+        "status": "attached_mit_and_hub_kit",
+        "n8n_category": "Marketing",
+        "hub_title": "Facebook Profile & Page Status Change Alerts (Webhook -> Slack/Jira)",
+        "workflow_json_path": "workflows/n8n/facebook-profile-saas-starter.json",
+        "make_blueprint_path": "workflows/make/facebook-profile-saas-starter.blueprint.json",
+        "raw_json_url": "https://raw.githubusercontent.com/benthepythondev00/railwatch-n8n-make-templates/main/workflows/n8n/facebook-profile-saas-starter.json"
+      },
+      "mcp_registry": {
+        "status": "attached_stdio_and_remote_mcp",
+        "server_name": "io.github.benthepythondev00/railwatch",
+        "remote_mcp_url": "https://alerts.listingrail.com/mcp",
+        "mcp_repo": "https://github.com/benthepythondev00/railwatch-mcp-kit",
+        "tools": [
+          "get_vertical_details",
+          "list_top10_verticals",
+          "get_workflow_template",
+          "create_free_monitor"
+        ]
+      },
+      "shopify_app": {
+        "fit": "medium_competitor_store_monitor",
+        "status": "kit_ready_blocked_on_shopify_partners_token",
+        "blocking_job": "job_0b5f17382493419f",
+        "use_case": "Track competitor DTC brand Facebook page announcements, bio offer changes, and status shifts."
+      },
+      "atlassian_forge": {
+        "fit": "medium_pr_brand_monitor",
+        "status": "kit_ready",
+        "jira_issue_type": "Task",
+        "use_case": "Log competitor or partner Facebook page status updates into Jira Marketing/PR queues."
+      }
+    },
+    {
+      "rank": 6,
+      "slug": "meta-ad-library-saas",
+      "title": "Meta Ad Library Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/meta-ad-library-saas/",
+      "verified_gsc_intent": {
+        "gsc_property": "https://alerts.listingrail.com/",
+        "impressions_28d": 4,
+        "position": 5.5,
+        "target_queries": [
+          "meta ad library alert webhook n8n",
+          "competitor facebook ad launch slack alert"
+        ],
+        "status": "verified_live_http_200"
+      },
+      "ai_organic": {
+        "llms_txt": "https://alerts.listingrail.com/llms.txt",
+        "mcp_repo_llms_txt": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/llms.txt",
+        "schema_jsonld": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/schema.jsonld",
+        "status": "attached"
+      },
+      "n8n_templates": {
+        "status": "attached_mit_and_hub_kit",
+        "n8n_category": "Marketing",
+        "hub_title": "Meta Ad Library Competitor Ad Launch & Status Alerts (Webhook -> Slack/Shopify/Jira)",
+        "workflow_json_path": "workflows/n8n/meta-ad-library-saas-starter.json",
+        "make_blueprint_path": "workflows/make/meta-ad-library-saas-starter.blueprint.json",
+        "raw_json_url": "https://raw.githubusercontent.com/benthepythondev00/railwatch-n8n-make-templates/main/workflows/n8n/meta-ad-library-saas-starter.json"
+      },
+      "mcp_registry": {
+        "status": "attached_stdio_and_remote_mcp",
+        "server_name": "io.github.benthepythondev00/railwatch",
+        "remote_mcp_url": "https://alerts.listingrail.com/mcp",
+        "mcp_repo": "https://github.com/benthepythondev00/railwatch-mcp-kit",
+        "tools": [
+          "get_vertical_details",
+          "list_top10_verticals",
+          "get_workflow_template",
+          "create_free_monitor"
+        ]
+      },
+      "shopify_app": {
+        "fit": "high_merchant_ad_intel",
+        "status": "kit_ready_blocked_on_shopify_partners_token",
+        "blocking_job": "job_0b5f17382493419f",
+        "use_case": "Notify Shopify DTC growth leads the moment a rival store launches a new Meta Ad Library campaign or pauses a winning angle."
+      },
+      "atlassian_forge": {
+        "fit": "high_jira_growth_sprint_trigger",
+        "status": "kit_ready",
+        "jira_issue_type": "Story",
+        "use_case": "Create a Jira Creative/Growth teardown card whenever a tracked competitor launches a new Meta ad set."
+      }
+    },
+    {
+      "rank": 7,
+      "slug": "airbnb-search-saas",
+      "title": "Airbnb Price Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/airbnb-search-saas/",
+      "verified_gsc_intent": {
+        "gsc_property": "https://alerts.listingrail.com/",
+        "impressions_28d": 4,
+        "position": 6.0,
+        "target_queries": [
+          "airbnb price drop alert webhook n8n",
+          "short term rental comp pricing monitor"
+        ],
+        "status": "verified_live_http_200"
+      },
+      "ai_organic": {
+        "llms_txt": "https://alerts.listingrail.com/llms.txt",
+        "mcp_repo_llms_txt": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/llms.txt",
+        "schema_jsonld": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/schema.jsonld",
+        "status": "attached"
+      },
+      "n8n_templates": {
+        "status": "attached_mit_and_hub_kit",
+        "n8n_category": "Finance & Accounting",
+        "hub_title": "Airbnb Stay Total Price-Drop & Compset Alerts (Webhook -> Slack/Sheets)",
+        "workflow_json_path": "workflows/n8n/airbnb-search-saas-starter.json",
+        "make_blueprint_path": "workflows/make/airbnb-search-saas-starter.blueprint.json",
+        "raw_json_url": "https://raw.githubusercontent.com/benthepythondev00/railwatch-n8n-make-templates/main/workflows/n8n/airbnb-search-saas-starter.json"
+      },
+      "mcp_registry": {
+        "status": "attached_stdio_and_remote_mcp",
+        "server_name": "io.github.benthepythondev00/railwatch",
+        "remote_mcp_url": "https://alerts.listingrail.com/mcp",
+        "mcp_repo": "https://github.com/benthepythondev00/railwatch-mcp-kit",
+        "tools": [
+          "get_vertical_details",
+          "list_top10_verticals",
+          "get_workflow_template",
+          "create_free_monitor"
+        ]
+      },
+      "shopify_app": {
+        "fit": "not_applicable_non_ecommerce",
+        "status": "skipped_domain_mismatch"
+      },
+      "atlassian_forge": {
+        "fit": "medium_str_revenue_ops",
+        "status": "kit_ready",
+        "jira_issue_type": "Task",
+        "use_case": "Trigger a Jira pricing-review task when competing short-term rentals cut weekend total_price."
+      }
+    },
+    {
+      "rank": 8,
+      "slug": "job-search-api-indeed-linkedin-reed-seek-and",
+      "title": "Job Search API Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/job-search-api-indeed-linkedin-reed-seek-and/",
+      "verified_gsc_intent": {
+        "gsc_property": "https://alerts.listingrail.com/",
+        "impressions_28d": 4,
+        "position": 6.0,
+        "target_queries": [
+          "indeed linkedin reed seek job alert webhook n8n",
+          "multi job board hiring signal automation"
+        ],
+        "status": "verified_live_http_200"
+      },
+      "ai_organic": {
+        "llms_txt": "https://alerts.listingrail.com/llms.txt",
+        "mcp_repo_llms_txt": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/llms.txt",
+        "schema_jsonld": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/schema.jsonld",
+        "status": "attached"
+      },
+      "n8n_templates": {
+        "status": "attached_mit_and_hub_kit",
+        "n8n_category": "Sales",
+        "hub_title": "Multi-Board Hiring Signal Alerts (Indeed, LinkedIn, Reed, Seek -> Clay/Slack/Jira)",
+        "workflow_json_path": "workflows/n8n/job-search-api-indeed-linkedin-reed-seek-and-starter.json",
+        "make_blueprint_path": "workflows/make/job-search-api-indeed-linkedin-reed-seek-and-starter.blueprint.json",
+        "raw_json_url": "https://raw.githubusercontent.com/benthepythondev00/railwatch-n8n-make-templates/main/workflows/n8n/job-search-api-indeed-linkedin-reed-seek-and-starter.json"
+      },
+      "mcp_registry": {
+        "status": "attached_stdio_and_remote_mcp",
+        "server_name": "io.github.benthepythondev00/railwatch",
+        "remote_mcp_url": "https://alerts.listingrail.com/mcp",
+        "mcp_repo": "https://github.com/benthepythondev00/railwatch-mcp-kit",
+        "tools": [
+          "get_vertical_details",
+          "list_top10_verticals",
+          "get_workflow_template",
+          "create_free_monitor"
+        ]
+      },
+      "shopify_app": {
+        "fit": "not_applicable_non_ecommerce",
+        "status": "skipped_domain_mismatch"
+      },
+      "atlassian_forge": {
+        "fit": "high_jira_talent_and_sales_intake",
+        "status": "kit_ready",
+        "jira_issue_type": "Task",
+        "use_case": "Auto-create Jira Sales/Recruiting tickets when target accounts post net-new engineering or GTM roles across Indeed, LinkedIn, Reed, or Seek."
+      }
+    },
+    {
+      "rank": 9,
+      "slug": "real-estate-agent-lead-saas",
+      "title": "Real Estate Agent & Agency Lead Alert SaaS",
+      "monitor_url": "https://alerts.listingrail.com/monitors/real-estate-agent-lead-saas/",
+      "verified_gsc_intent": {
+        "gsc_property": "https://alerts.listingrail.com/",
+        "impressions_28d": 4,
+        "position": 14.5,
+        "target_queries": [
+          "real estate agent lead alert webhook n8n",
+          "new brokerage agent contact change monitor"
+        ],
+        "status": "verified_live_http_200"
+      },
+      "ai_organic": {
+        "llms_txt": "https://alerts.listingrail.com/llms.txt",
+        "mcp_repo_llms_txt": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/llms.txt",
+        "schema_jsonld": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/schema.jsonld",
+        "status": "attached"
+      },
+      "n8n_templates": {
+        "status": "attached_mit_and_hub_kit",
+        "n8n_category": "Sales",
+        "hub_title": "Real Estate Agent & Brokerage Lead Alerts (Score >= 75 + Verified Contact -> CRM/Slack)",
+        "workflow_json_path": "workflows/n8n/real-estate-agent-lead-saas-starter.json",
+        "make_blueprint_path": "workflows/make/real-estate-agent-lead-saas-starter.blueprint.json",
+        "raw_json_url": "https://raw.githubusercontent.com/benthepythondev00/railwatch-n8n-make-templates/main/workflows/n8n/real-estate-agent-lead-saas-starter.json"
+      },
+      "mcp_registry": {
+        "status": "attached_stdio_and_remote_mcp",
+        "server_name": "io.github.benthepythondev00/railwatch",
+        "remote_mcp_url": "https://alerts.listingrail.com/mcp",
+        "mcp_repo": "https://github.com/benthepythondev00/railwatch-mcp-kit",
+        "tools": [
+          "get_vertical_details",
+          "list_top10_verticals",
+          "get_workflow_template",
+          "create_free_monitor"
+        ]
+      },
+      "shopify_app": {
+        "fit": "not_applicable_non_ecommerce",
+        "status": "skipped_domain_mismatch"
+      },
+      "atlassian_forge": {
+        "fit": "high_jsm_crm_lead_intake",
+        "status": "kit_ready",
+        "jira_issue_type": "Task",
+        "use_case": "Route high-score real estate brokerage lead updates straight into Jira Service Management / B2B sales ops."
+      }
+    },
+    {
+      "rank": 10,
+      "slug": "instagram-posts-saas",
+      "title": "Instagram Profile Feed Alerts",
+      "monitor_url": "https://alerts.listingrail.com/monitors/instagram-posts-saas/",
+      "verified_gsc_intent": {
+        "gsc_property": "https://alerts.listingrail.com/",
+        "impressions_28d": 3,
+        "position": 4.0,
+        "target_queries": [
+          "instagram profile new post webhook n8n",
+          "competitor instagram feed launch alerts"
+        ],
+        "status": "verified_live_http_200"
+      },
+      "ai_organic": {
+        "llms_txt": "https://alerts.listingrail.com/llms.txt",
+        "mcp_repo_llms_txt": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/llms.txt",
+        "schema_jsonld": "https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/schema.jsonld",
+        "status": "attached"
+      },
+      "n8n_templates": {
+        "status": "attached_mit_and_hub_kit",
+        "n8n_category": "Marketing",
+        "hub_title": "Instagram Competitor & Creator Feed Launch Alerts (Webhook -> Slack/Shopify/Jira)",
+        "workflow_json_path": "workflows/n8n/instagram-posts-saas-starter.json",
+        "make_blueprint_path": "workflows/make/instagram-posts-saas-starter.blueprint.json",
+        "raw_json_url": "https://raw.githubusercontent.com/benthepythondev00/railwatch-n8n-make-templates/main/workflows/n8n/instagram-posts-saas-starter.json"
+      },
+      "mcp_registry": {
+        "status": "attached_stdio_and_remote_mcp",
+        "server_name": "io.github.benthepythondev00/railwatch",
+        "remote_mcp_url": "https://alerts.listingrail.com/mcp",
+        "mcp_repo": "https://github.com/benthepythondev00/railwatch-mcp-kit",
+        "tools": [
+          "get_vertical_details",
+          "list_top10_verticals",
+          "get_workflow_template",
+          "create_free_monitor"
+        ]
+      },
+      "shopify_app": {
+        "fit": "high_merchant_competitor_launches",
+        "status": "kit_ready_blocked_on_shopify_partners_token",
+        "blocking_job": "job_0b5f17382493419f",
+        "use_case": "Alert Shopify DTC merchandising and social teams the instant a rival store drops a new SKU or bundle on Instagram."
+      },
+      "atlassian_forge": {
+        "fit": "medium_social_ops_trigger",
+        "status": "kit_ready",
+        "jira_issue_type": "Task",
+        "use_case": "Log new competitor product-launch posts into Jira Marketing for rapid response."
+      }
+    }
+  ]
+}

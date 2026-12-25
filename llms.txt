@@ -1,0 +1,11 @@
+# RailWatch MCP Kit
+> Open-source MIT stdio MCP wrapper (Node.js 18+ and Python 3.10+, zero dependencies), 8 AI client configs, and Top 10 vertical_micro_saas n8n/Make workflow exporter for RailWatch (https://alerts.listingrail.com).
+
+## Endpoints & Manifests
+- [Hosted Remote MCP](https://alerts.listingrail.com/mcp): Streamable HTTP JSON-RPC 2.0 with optional OAuth 2.1.
+- [MCP Registry Manifest](https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/server.json): io.github.benthepythondev00/railwatch (v1.1.0, 13 tools).
+- [Glama Manifest](https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/glama.json): Maintainer benthepythondev00.
+- [Top 10 Verticals Catalog](https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/data/top10-verticals.json): Top 10 GSC-ranked vertical_micro_saas monitors with tracked fields and canonical URLs.
+- [Tier-1 Buyer River Matrix](https://github.com/benthepythondev00/railwatch-mcp-kit/blob/main/data/tier1-rivers.json): Attachment map across verified_gsc_intent, ai_organic, n8n_templates, mcp_registry, shopify_app, and atlassian_forge.
+- [n8n & Make.com Workflow Templates](https://github.com/benthepythondev00/railwatch-n8n-make-templates): 14 importable JSON templates with HMAC-SHA256 verification.
+- [All Live Monitors](https://alerts.listingrail.com/monitors/): Direct monitor pages.
